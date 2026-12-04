@@ -1,11 +1,14 @@
 import type { Mesh, V3 } from "./mesh.js";
+import type { SectionSizes } from "./sections.js";
+import type { ApronSizes } from "./sinkbase.js";
 import type { TrimSizes } from "./trimsizes.js";
 
-export type Layout = "shelves" | "doors" | "drawers" | "mixed" | "trash";
+export type Layout = "shelves" | "doors" | "drawers" | "mixed" | "trash" | "sections";
 export type DoorCount = "auto" | "one" | "two";
 export type HingeSide = "left" | "right";
 export type Nailers = "none" | "top" | "both";
 export type TrashBins = "one" | "side" | "deep";
+export type TrashUnit = "built" | "rv-4vlwcsc";
 /** A Rev-A-Shelf bin (sized from its drawing), or one measured by hand. */
 export type Bin = "rv35" | "rv50" | "rv27" | "custom";
 export type Front = "overlay" | "inset";
@@ -68,7 +71,7 @@ export interface BomItem {
   /** Bought once for the shop, however many parts carry it (a drilling template). */
   once?: boolean;
 }
-export interface Sizes extends TrimSizes {
+export interface Sizes extends TrimSizes, ApronSizes, SectionSizes {
   /** The cabinet's name: its instance in the model, and its files. */
   name: string;
   width: number;
@@ -148,6 +151,7 @@ export interface Sizes extends TrimSizes {
   nailers: Nailers;
   nailerHeight: number;
   trashBins: TrashBins;
+  trashUnit: TrashUnit;
   bin: Bin;
   /** A bin's cutout across the cabinet, and front to back. */
   binWidth: number;
@@ -180,7 +184,15 @@ export interface Sizes extends TrimSizes {
   bandPremill: number;
   /** The waste allowance per banded side (metres; Microvellum's default, 1 in). Microvellum's 5% is the shopping list's banding overage. */
   bandWasteEnd: number;
+  /** The project sheet this cabinet is cut from ("" none): the carcass, door and drawer front materials are named with it. */
+  stock: string;
+  /** The doors' and drawer fronts' own thickness (metres) when they are cut from another sheet than the box; 0 is the carcass's `thickness`. */
+  doorThickness: number;
+  /** That sheet's name ("" none, then `stock`): the door and drawer front materials are named with it. */
+  doorStock: string;
 }
+/** The doors' (and the blind panel's) own thickness: `doorThickness` when more than 0, else `thickness`. */
+export function doorThick(s: { thickness: number; doorThickness?: number }): number;
 export interface Part {
   name: string;
   material: string;
@@ -188,6 +200,8 @@ export interface Part {
   copies: { at: V3; name?: string }[];
   mesh: Mesh;
   grain: Grain;
+  /** Bought whole and only shown (a sink): left out of the cut list. */
+  bought?: boolean;
   /** What is bought for each copy (hinges on a door, runners on a drawer front, pins on a shelf, banding by the metre). */
   bom?: BomItem[];
   /** A banded part: its finished size (blank plus bands; `blank` is then the cut size), how far the
@@ -224,10 +238,16 @@ export interface Runner {
   extra?: string;
 }
 export const RUNNERS: Record<Slides, Runner>;
+export const TRASH_KITS: Record<Exclude<TrashUnit, "built">, { label: string; sku: string; item: string; open: { width: number; depth: number; height: number }; widest: number; unit: [number, number, number] }>;
 export const BINS: Record<Exclude<Bin, "custom">, { label: string; rim: [number, number]; height: number; drop: number; cut: [number, number] }>;
 export const RUNNERS_EU: Record<Slides, Runner>;
 export function runnerLine(s: { slides: Slides; catalog: Catalog }): Runner;
 export const MATERIALS: Record<"carcass" | "back" | "box" | "doors" | "drawerFronts", { name: string; color: [number, number, number, number] }>;
+export type Material = { name: string; color: [number, number, number, number] };
+/** The material of a carcass-class part: MATERIALS', or named with the cabinet's project sheet. */
+export function stockMaterial(kind: "carcass" | "doors" | "drawerFronts", stock: string | undefined, doorStock?: string): Material;
+/** Every material a cabinet's batch defines, the carcass-class ones named by its `stock`. */
+export function materialsFor(stock: string | undefined, doorStock?: string): Material[];
 export interface Preset {
   id: string;
   label: string;
@@ -244,11 +264,16 @@ export interface Preset {
   drawerPull?: DrawerPull;
   top?: Top;
   trashBins?: TrashBins;
+  trashUnit?: TrashUnit;
   bin?: Bin;
   /** The doors, when not the defaults' (automatic). */
   doors?: DoorCount;
   /** The hinges' inset from the door's ends, inches then millimetres, when not the defaults'. */
   hingeInset?: [number, number];
+  /** Which end of the cabinet stands in the corner, for a blind corner base. */
+  blind?: "left" | "right";
+  /** The farmhouse sink it starts with. */
+  apron?: "k6489";
 }
 export const PRESETS: Preset[];
 export function applyPreset(s: Sizes, id: string, metric: boolean): Sizes;

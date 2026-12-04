@@ -33,6 +33,32 @@ describe("plugin panel length fields", () => {
   });
 });
 
+describe("a value that changes while its field is being typed in", () => {
+  afterEach(cleanup);
+  const panel = (value: number) => <PluginPanel panelKey="p" fields={[{ type: "number", id: "w", label: "Width", unit: "length", value: value * IN }]} units="frac-in" onChange={() => {}} onAction={() => {}} />;
+  it("keeps the selection, so the next key types over the new value", () => {
+    const { rerender } = render(panel(36));
+    const w = screen.getByLabelText("Width") as HTMLInputElement;
+    w.focus();
+    w.select();
+    rerender(panel(24));
+    expect([w.value, w.selectionStart, w.selectionEnd]).toEqual(["24", 0, 2]);
+  });
+  it("keeps what is half typed, and follows the value again once the field is left", () => {
+    const { rerender } = render(panel(36));
+    const w = screen.getByLabelText("Width") as HTMLInputElement;
+    w.focus();
+    fireEvent.change(w, { target: { value: "1" } });
+    rerender(panel(24));
+    expect(w.value).toBe("1");
+    fireEvent.keyDown(w, { key: "Escape" });
+    expect(w.value).toBe("24");
+    w.blur();
+    rerender(panel(30));
+    expect(w.value).toBe("30");
+  });
+});
+
 describe("plugin panel sections", () => {
   it("show the label, the summary while closed, and report the opposite of their state when clicked", () => {
     const onChange = vi.fn();
@@ -50,6 +76,30 @@ describe("plugin panel sections", () => {
   });
 });
 
+
+describe("plugin panel notes", () => {
+  afterEach(cleanup);
+  const render1 = (fields: PanelField[]) => render(<PluginPanel panelKey="p" fields={fields} units="frac-in" onChange={() => {}} onAction={() => {}} />);
+
+  it("a note without `more` is one paragraph and nothing else", () => {
+    const { container } = render1([{ type: "note", id: "n", text: "Plain.", tone: "info" }]);
+    expect(container.querySelector(".plugin-panel")!.innerHTML).toBe('<p class="pf-note info" data-note="n">Plain.</p>');
+    expect(container.querySelector("details")).toBeNull();
+  });
+
+  it("a note with `more` shows its text and a closed Why? that opens to the reasons", () => {
+    const { container } = render1([{ type: "note", id: "n", text: "Short.", more: "The long reasons.", tone: "info" }]);
+    const why = container.querySelector("details") as HTMLDetailsElement;
+    expect(screen.getByText("Short.")).toBeTruthy();
+    expect(why.open).toBe(false);
+    expect(why.querySelector("summary")!.textContent).toBe("Why?");
+    expect(why.textContent).toContain("The long reasons.");
+    // Opening is the browser's own (a <details>): no state, no handler; its text is in the page already.
+    expect(why.hasAttribute("open")).toBe(false);
+    why.open = true;
+    expect(why.hasAttribute("open")).toBe(true);
+  });
+});
 
 describe("plugin panel buttons", () => {
   afterEach(cleanup);
