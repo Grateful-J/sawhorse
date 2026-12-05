@@ -4,6 +4,56 @@ All notable changes to Sawhorse are recorded here. The format follows [Keep a Ch
 
 ## [Unreleased]
 
+### Changed (Room layout: the wine fridge, 2026-12-05)
+
+- **A new wine fridge starts at TCL's sizes**: 23.4 x 33.1 x 22.4 in, 0.2 in each side and 0.1 in over it (TCL's 23.8 x 33.2 in cut-out), so it slides out for service. The countertop runs over it. Wine fridges already in a room keep their sizes.
+
+### Changed (App: the name Sawpeoko, 2026-12-04)
+
+- **The window, tab and top bar say Sawpeoko.** The page title, the desktop window's title bar and the installed app's name. Files, saved models and settings are not touched: they are named and read as before.
+- **Menus, dialogs and messages say Sawpeoko.** "Quit Sawpeoko" on macOS, the close question, the title of the desktop's confirm dialogs, and the lines that name the app (files it cannot open, the fixed-copy panel, the plugin panel, the render line). What the app writes into a file, and the name of its file formats, are as before.
+
+
+### Added (Cabinets: doors and drawers that cannot open, 2026-12-05)
+
+- **Rows and base frames lists doors and drawers that cannot open.** A drawer that hits what stands in front of it when pulled out, or a door that hits one when opened, is named with its reason under Why?. A door whose pull side is 2 1/2 in or less from a wall or a deeper neighbour is listed with the hinge fix; a hinge side with the same gap asks for a filler. Cabinets are cut as before, and a kitchen with nothing in the way shows nothing new.
+- **The inside-corner gap is a filler's width.** It is measured to the cabinet round the corner's carcass, not its fronts, so the app's own 3 in corner filler beside a blind base is not listed.
+- **One hinge button per cabinet.** A selected cabinet whose door is in the Cannot open list shows its hinge button once, not again in its row (two would stop the panel showing).
+
+### Added (Review file: drawers and doors that cannot open, 2026-12-04)
+
+- **The review checker recomputes drawer travel and door swing.** `review-check.mjs` lists a drawer that hits a cabinet or a box in front of it when pulled out its runner's length, and a door that hits one when opened, with the hinge the other way when it clears. Walls and the room's appliances are not in the review file, so they are not checked there. Files made before read the same.
+
+### Added (Cabinets: a clearance check for doors and drawers, 2026-12-04)
+
+- **A clearance check finds doors and drawers that would hit a wall, an appliance or a cabinet.** The check is in place and is not shown yet: the Rows and base frames panel lists it in the next change. Cabinets are cut as before.
+
+### Added (Cabinets: a wide back groove for the bit, 2026-12-04)
+
+- **Wide back groove, for the bit.** Off by default. On, a cabinet's back groove is the bit's width plus 1/64 in, so a 1/4 in bit cuts it, and the panel says the play each side. The dados and the drawer bottoms keep their fit. Refused where the back has no groove, no inset, or rear nailers. Every cabinet with it off is cut as before.
+
+### Changed (CNC job sheet: why the small bit, 2026-12-04)
+
+- **The job sheet says why the small bit takes each layer.** A groove narrower than the pocket bit, or a hole narrower than it, now names its width and the bit's, in its Bit line. The DXF, the R12 and the nesting are unchanged.
+
+### Added (Cabinets: pulls from the project, 2026-12-04)
+
+- **A new cabinet takes the project's pulls** for its kind: base doors pulled at the top, wall and tall doors at the bottom, drawers by the drawer rule.
+- **Hinges on the other side** in Rows and base frames, for one selected cabinet, in one step.
+- **A drawer pull whose screw would land on the drawer box side is flagged in Check**, with the distance to keep from the front's edge. The hole is cut as it was, and nothing that planned before stops.
+- **A wide drawer can take two pulls**, one centred over each half of its front (**Two pulls from**, 0 for never). Every cabinet with one pull is cut as before.
+- **Rows and base frames checks a cabinet's pulls against the project's**, with one button to use the project's pulls. Nothing is listed until the project sets pulls.
+
+### Added (Project setup: pulls, 2026-12-04)
+
+- **Pulls are set once in Project setup, under Cabinets.** One hole size, and a rule each for base, wall and tall doors and for drawers (type, hole spacing, where the holes sit). A drawer can take two pulls from a width you type. Saved pulls keep a name and spacing for the next rule. New cabinets take the project's pulls; cabinets made before are not changed, and Rows and base frames lists any that differ, with a button to use the project's pulls.
+### Added (Room layout: appliances, 2026-12-04)
+
+- **Add an appliance, and uppers over it.** The Room layout panel's 2b group adds an appliance to a run, changes its sizes and clearances and says where its door opens, and makes a cabinet run over it: from above it and its clearance to the project's upper top, between its neighbours, at the depth typed (24 in over a fridge). Starting sizes are labelled as such.
+- **Appliances in the wall plan and the review file.** An appliance is drawn in its wall's elevation, dashed space round it, and in the review file with its box; a room with none gives the same plan and file as before.
+- **Space at a row's end stops at an appliance.** The cabinet generator's "left over" line for a cabinet row stops at a room appliance on the run, as it stops at a cabinet, and says which.
+- **Appliances in a run.** A range, refrigerator, dishwasher, wine fridge, microwave over the range or another appliance is a placeholder box on its run, with the space it needs round it. Cabinets pack round it, the leftover space and the check count it, and a countertop stops at it or passes over it by kind. Its sizes are typed starting values. Rooms saved before are unchanged.
+
 ### Added (Cabinets: sections, and a pull-out pantry, 2026-12-04)
 
 - **Sections.** Mix one cabinet bottom to top: pull-out trays with no faces, shelves, or drawers, each section with its own door, a shared one or none. **Pull-out pantry** is one to start from. Every other cabinet is cut as before.
@@ -15,6 +65,9 @@ All notable changes to Sawhorse are recorded here. The format follows [Keep a Ch
 
 ### Fixed (2026-12-04)
 
+- **Drawing a room no longer looks stopped at 96 in.** The grid ended there; it now reaches past what is on screen. The view opens on 12 ft of floor and zooms out to a wall typed longer than it.
+- **Walls snap to 1/2 in (10 mm) at any zoom.** From far away the cursor used to catch on whole feet.
+- **Tab, type a length, Enter**, while drawing with any tool that takes one.
 - **A size typed right after picking a cabinet is the size you typed.** The panel could refresh mid-click and make 12 into 2412.
 - **Esc right after a click ends what the click started.** A quick Esc was lost in a plugin's tool, and a wall just drawn with it.
 - **Walls stay.** Draw a wall, press Esc, add an invisible wall, then another wall elsewhere: all of it is kept, with its runs, doors and windows. A wall that starts on an open end joins it. One wall can be removed.

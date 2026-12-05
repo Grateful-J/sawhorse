@@ -110,6 +110,8 @@ export interface Sizes extends TrimSizes, ApronSizes, SectionSizes {
   backMount: BackMount;
   backInset: number;
   backGrooveDepth: number;
+  /** Wide back groove, for the bit (absent when off). */
+  wideGroove?: boolean;
   front: Front;
   gap: number;
   dados: boolean;
@@ -145,6 +147,7 @@ export interface Sizes extends TrimSizes, ApronSizes, SectionSizes {
   doorPullEdge: number;
   doorPullSpacing: number;
   pullHole: number;
+  drawerTwoAt: number;
   doors: DoorCount;
   /** The hinge side of a single door; a pair hinges on both. */
   hingeSide: HingeSide;
@@ -280,6 +283,8 @@ export function applyPreset(s: Sizes, id: string, metric: boolean): Sizes;
 export function exactThickness(m: number, metric: boolean): string;
 export function summary(s: Sizes, planned: { parts: Part[]; rows: string[][]; runner: RunnerLength | null; holes: number }, metric: boolean): string;
 export function backInsetOf(s: Sizes): number;
+export const WIDE_OVER_BIT: number;
+export function backClearance(s: Sizes): number;
 export function isMetric(system: string): boolean;
 export function defaults(metric: boolean): Sizes;
 export function normalize(saved: (Partial<Sizes> & Record<string, unknown>) | null | undefined, metric: boolean): Sizes;
@@ -338,6 +343,9 @@ export interface BinRoom {
 }
 export function plan(s: Sizes, metric: boolean): { error: string | null; parts: Part[]; rows: string[][]; runner: RunnerLength | null; holes: number; room: BinRoom | null };
 export function binRoom(s: Sizes, metric: boolean): BinRoom | null;
+export interface FrontLeaf { hinge: HingeSide; x0: number; x1: number; z0: number; z1: number; y: number; pair: boolean; blind: boolean; no: number }
+export interface FrontDrawer { x0: number; x1: number; z0: number; z1: number; y: number }
+export function frontZones(s: Sizes, metric: boolean): { leaves: FrontLeaf[]; drawers: FrontDrawer[]; doorBands: number } | null;
 export function grainFor(s: Sizes, name: string, blank: V3): Grain;
 export function flatImportOp(parts: Part[], at: V3 | { linear: number[][]; translation: V3 } | undefined, materials?: { name: string; color: [number, number, number, number] }[]): { op: string; [field: string]: unknown };
 export function importOp(
